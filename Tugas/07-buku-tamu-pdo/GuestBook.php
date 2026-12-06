@@ -11,8 +11,11 @@ class GuestBook
     }
 
     // Menambahkan pesan pengunjung
-    public function addMessage(string $nama, string $email, string $pesan): bool
-    {
+    public function addMessage(
+        string $nama,
+        string $email,
+        string $pesan
+    ): bool {
         $sql = "INSERT INTO buku_tamu (nama, email, pesan)
                 VALUES (:nama, :email, :pesan)";
 
@@ -38,4 +41,3 @@ class GuestBook
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
-s
