@@ -86,3 +86,128 @@ Primary Key (PK) merupakan atribut yang digunakan untuk mengidentifikasi setiap 
 | Penerbit | id_penerbit | - |
 | Transaksi_Peminjaman | id_transaksi | id_mahasiswa, id_buku |
 
+
+## 3. Normalisasi Database
+
+Normalisasi merupakan proses pengorganisasian data ke dalam beberapa tabel untuk mengurangi redundansi dan mencegah inkonsistensi data. Pada perancangan E-Library Kampus, normalisasi dilakukan melalui tahapan UNF, 1NF, 2NF, dan 3NF.
+
+### 3.1 Unnormalized Form (UNF)
+
+Pada tahap UNF, seluruh data peminjaman masih disimpan dalam satu tabel. Data buku yang dipinjam dapat memiliki kelompok data berulang dalam satu transaksi.
+
+Contoh data:
+
+| ID Transaksi | NIM | Nama Mahasiswa | Buku yang Dipinjam |
+|---|---|---|---|
+| TR001 | D121241027 | Andi Allisya Michiko | B001 - Basis Data, B002 - Pemrograman Web |
+| TR002 | D121241018 | Mahasiswa A | B003 - Jaringan Komputer |
+
+Permasalahan pada bentuk UNF:
+1. Satu kolom dapat berisi lebih dari satu data buku.
+2. Terdapat kelompok data yang berulang.
+3. Informasi mahasiswa dan buku berpotensi tercatat berulang.
+4. Pembaruan data dapat menyebabkan inkonsistensi.
+
+### 3.2 First Normal Form (1NF)
+
+Pada tahap 1NF, setiap atribut harus memiliki nilai atomik atau hanya berisi satu nilai dalam setiap sel. Kelompok data yang berulang dipisahkan menjadi baris tersendiri.
+
+Contoh tabel setelah 1NF:
+
+| ID Transaksi | ID Buku | NIM | Nama Mahasiswa | Judul Buku | Penerbit |
+|---|---|---|---|---|---|
+| TR001 | B001 | D121241027 | Andi Allisya Michiko | Basis Data | Informatika |
+| TR001 | B002 | D121241027 | Andi Allisya Michiko | Pemrograman Web | Andi |
+| TR002 | B003 | D121241018 | Mahasiswa A | Jaringan Komputer | Informatika |
+
+Pada tahap ini, kombinasi `id_transaksi` dan `id_buku` digunakan sebagai Primary Key sementara.
+
+Setiap baris sudah memiliki nilai atribut yang atomik. Namun, masih terdapat pengulangan informasi mahasiswa dan buku.
+
+### 3.3 Second Normal Form (2NF)
+
+Tahap 2NF dilakukan dengan memenuhi persyaratan 1NF dan menghilangkan ketergantungan parsial (partial dependency).
+
+Pada tabel 1NF, terdapat ketergantungan berikut:
+- `id_transaksi` menentukan informasi mahasiswa dan tanggal transaksi.
+- `id_buku` menentukan judul buku dan informasi penerbit.
+- Kombinasi `id_transaksi` dan `id_buku` menentukan data detail peminjaman.
+
+Untuk menghilangkan ketergantungan parsial, data dipisahkan menjadi beberapa tabel:
+
+**Tabel Transaksi**
+
+| id_transaksi (PK) | id_mahasiswa (FK) |
+|---|---|
+| TR001 | M001 |
+| TR002 | M002 |
+
+**Tabel Buku**
+
+| id_buku (PK) | judul_buku | nama_penerbit |
+|---|---|---|
+| B001 | Basis Data | Informatika |
+| B002 | Pemrograman Web | Andi |
+| B003 | Jaringan Komputer | Informatika |
+
+**Tabel Detail_Peminjaman**
+
+| id_transaksi (PK, FK) | id_buku (PK, FK) |
+|---|---|
+| TR001 | B001 |
+| TR001 | B002 |
+| TR002 | B003 |
+
+**Tabel Mahasiswa**
+
+| id_mahasiswa (PK) | nim | nama_mahasiswa |
+|---|---|---|
+| M001 | D121241027 | Andi Allisya Michiko |
+| M002 | D121241018 | Mahasiswa A |
+
+Dengan pemisahan tersebut, setiap atribut non-key pada tabel detail tidak lagi bergantung hanya pada sebagian dari kombinasi Primary Key.
+
+### 3.4 Third Normal Form (3NF)
+
+Tahap 3NF dilakukan dengan memenuhi persyaratan 2NF dan menghilangkan ketergantungan transitif (transitive dependency).
+
+Pada tabel Buku di tahap sebelumnya, terdapat ketergantungan:
+- `id_buku` menentukan informasi buku.
+- `id_penerbit` menentukan nama penerbit.
+- Informasi penerbit sebaiknya disimpan dalam tabel tersendiri agar tidak terjadi pengulangan data.
+
+Oleh karena itu, tabel Buku dan Penerbit dipisahkan menggunakan Foreign Key `id_penerbit`.
+
+Hasil pemisahan:
+
+**Tabel Buku**
+
+| id_buku (PK) | judul_buku | id_penerbit (FK) |
+|---|---|---|
+| B001 | Basis Data | P001 |
+| B002 | Pemrograman Web | P002 |
+| B003 | Jaringan Komputer | P001 |
+
+**Tabel Penerbit**
+
+| id_penerbit (PK) | nama_penerbit |
+|---|---|
+| P001 | Informatika |
+| P002 | Andi |
+
+Dengan pemisahan tersebut, informasi penerbit tidak lagi disimpan berulang kali pada tabel Buku.
+
+### 3.5 Kesimpulan Normalisasi
+
+Hasil normalisasi dari UNF hingga 3NF menghasilkan struktur basis data yang lebih terorganisasi.
+
+| Tahapan | Hasil Normalisasi |
+|---|---|
+| UNF | Data masih memiliki kelompok atribut berulang |
+| 1NF | Setiap atribut memiliki nilai atomik |
+| 2NF | Ketergantungan parsial dihilangkan |
+| 3NF | Ketergantungan transitif dihilangkan |
+
+Struktur akhir terdiri atas lima tabel, yaitu Mahasiswa, Buku, Penerbit, Transaksi, dan Detail_Peminjaman. Tabel Detail_Peminjaman digunakan sebagai penghubung antara Transaksi dan Buku sehingga satu transaksi dapat mencakup beberapa buku.
+
+
